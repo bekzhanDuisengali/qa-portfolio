@@ -1,0 +1,834 @@
+{
+  "info": {
+    "name": "Swagger Petstore — API tests",
+    "description": "Позитивные и негативные проверки Swagger Petstore v2 (/pet, /store, /user). Запросы [NEG] проверяют поведение по спецификации; их падения — найденные дефекты (см. README).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"Время ответа < 5000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(5000));",
+          "if (pm.response.text().length) {",
+          "  pm.test(\"Content-Type: application/json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "petId",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "username",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Pet",
+      "item": [
+        {
+          "name": "Создать питомца",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"petId\", 900000000 + Math.floor(Math.random() * 99999999));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const petSchema = {",
+                  "  type: \"object\",",
+                  "  required: [\"id\", \"name\", \"photoUrls\", \"status\"],",
+                  "  properties: {",
+                  "    id: { type: \"integer\" },",
+                  "    name: { type: \"string\" },",
+                  "    photoUrls: { type: \"array\", items: { type: \"string\" } },",
+                  "    tags: { type: \"array\" },",
+                  "    status: { type: \"string\", enum: [\"available\", \"pending\", \"sold\"] }",
+                  "  }",
+                  "};",
+                  "",
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ соответствует схеме Pet\", () => pm.response.to.have.jsonSchema(petSchema));",
+                  "pm.test(\"Вернулись отправленные данные\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.id).to.eql(Number(pm.collectionVariables.get(\"petId\")));",
+                  "  pm.expect(b.name).to.eql(\"QA-Rex\");",
+                  "  pm.expect(b.status).to.eql(\"available\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/pet",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{petId}},\n  \"category\": { \"id\": 1, \"name\": \"dogs\" },\n  \"name\": \"QA-Rex\",\n  \"photoUrls\": [\"https://example.com/rex.png\"],\n  \"tags\": [{ \"id\": 1, \"name\": \"qa\" }],\n  \"status\": \"available\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Получить питомца по id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Тот же питомец\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.id).to.eql(Number(pm.collectionVariables.get(\"petId\")));",
+                  "  pm.expect(b.name).to.eql(\"QA-Rex\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/pet/{{petId}}"
+          }
+        },
+        {
+          "name": "Обновить питомца (PUT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Поля обновились\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.name).to.eql(\"QA-Rex-updated\");",
+                  "  pm.expect(b.status).to.eql(\"sold\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/pet",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{petId}},\n  \"name\": \"QA-Rex-updated\",\n  \"photoUrls\": [\"https://example.com/rex.png\"],\n  \"status\": \"sold\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Обновить питомца формой (POST /pet/{id})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"В message вернулся id питомца\", () => {",
+                  "  pm.expect(pm.response.json().message).to.eql(String(pm.collectionVariables.get(\"petId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/pet/{{petId}}",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "QA-Rex-form"
+                },
+                {
+                  "key": "status",
+                  "value": "pending"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Найти по статусу sold",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ответ — массив\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));",
+                  "pm.test(\"У всех питомцев статус sold\", () => {",
+                  "  pm.response.json().forEach(p => pm.expect(p.status).to.eql(\"sold\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/pet/findByStatus?status=sold"
+          }
+        },
+        {
+          "name": "Удалить питомца",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/pet/{{petId}}"
+          }
+        },
+        {
+          "name": "Получить удалённого питомца → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Сообщение Pet not found\", () => pm.expect(pm.response.json().message).to.eql(\"Pet not found\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/pet/{{petId}}"
+          }
+        },
+        {
+          "name": "Повторное удаление → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/pet/{{petId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pet — негативные",
+      "item": [
+        {
+          "name": "[NEG] Нечисловой id → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 400 (по спецификации)\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"В ответе нет внутренних деталей сервера (Java exception)\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include(\"Exception\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/pet/abc",
+            "description": "Спецификация: 400 Invalid ID supplied."
+          }
+        },
+        {
+          "name": "[NEG] Битый JSON → 4xx",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Клиентская ошибка 4xx\", () => pm.expect(pm.response.code).to.be.within(400, 499));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/pet",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[NEG] Без обязательных name и photoUrls → 4xx",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Клиентская ошибка 4xx\", () => pm.expect(pm.response.code).to.be.within(400, 499));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/pet",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"status\": \"available\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Спецификация: name и photoUrls — required."
+          }
+        },
+        {
+          "name": "[NEG] status вне enum → 4xx",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Клиентская ошибка 4xx\", () => pm.expect(pm.response.code).to.be.within(400, 499));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/pet",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"QA-Neg\", \"photoUrls\": [], \"status\": \"flying\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Спецификация: status ∈ available | pending | sold."
+          }
+        },
+        {
+          "name": "[NEG] id строкой → 4xx, не 5xx",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Не серверная ошибка (не 5xx)\", () => pm.expect(pm.response.code).to.be.below(500));",
+                  "pm.test(\"Клиентская ошибка 4xx\", () => pm.expect(pm.response.code).to.be.within(400, 499));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/pet",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"id\": \"abc\", \"name\": \"QA-Neg\", \"photoUrls\": [] }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[NEG] findByStatus с неверным статусом → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 400 (по спецификации)\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/pet/findByStatus?status=qwerty",
+            "description": "Спецификация: 400 Invalid status value."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Store",
+      "item": [
+        {
+          "name": "Инвентарь склада",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Объект статус → число\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b).to.be.an(\"object\");",
+                  "  Object.values(b).forEach(v => pm.expect(v).to.be.a(\"number\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/store/inventory"
+          }
+        },
+        {
+          "name": "Создать заказ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"orderId\", 1 + Math.floor(Math.random() * 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Заказ создан с переданными полями\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.id).to.eql(Number(pm.collectionVariables.get(\"orderId\")));",
+                  "  pm.expect(b.quantity).to.eql(2);",
+                  "  pm.expect(b.status).to.eql(\"placed\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/store/order",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{orderId}},\n  \"petId\": 1,\n  \"quantity\": 2,\n  \"shipDate\": \"2026-12-01T10:00:00.000Z\",\n  \"status\": \"placed\",\n  \"complete\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Получить заказ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Тот же заказ\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"orderId\"))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/store/order/{{orderId}}"
+          }
+        },
+        {
+          "name": "Удалить заказ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/store/order/{{orderId}}"
+          }
+        },
+        {
+          "name": "Получить удалённый заказ → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/store/order/{{orderId}}"
+          }
+        },
+        {
+          "name": "[NEG] Отрицательное quantity → 4xx",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Клиентская ошибка 4xx\", () => pm.expect(pm.response.code).to.be.within(400, 499));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/store/order",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"petId\": 1, \"quantity\": -5, \"status\": \"placed\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "User",
+      "item": [
+        {
+          "name": "Создать пользователя",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"username\", \"qa_user_\" + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/user",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"firstName\": \"QA\",\n  \"lastName\": \"Tester\",\n  \"email\": \"qa@example.com\",\n  \"password\": \"Test123!\",\n  \"phone\": \"0000000000\",\n  \"userStatus\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Получить пользователя",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Тот же username\", () => pm.expect(pm.response.json().username).to.eql(pm.collectionVariables.get(\"username\")));",
+                  "pm.test(\"[SEC] Пароль не возвращается в ответе\", () => pm.expect(pm.response.json()).to.not.have.property(\"password\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/user/{{username}}"
+          }
+        },
+        {
+          "name": "Обновить пользователя",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/user/{{username}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"firstName\": \"QA-updated\",\n  \"lastName\": \"Tester\",\n  \"email\": \"qa@example.com\",\n  \"password\": \"Test123!\",\n  \"phone\": \"0000000000\",\n  \"userStatus\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Логин с верным паролем",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Есть заголовки X-Rate-Limit и X-Expires-After\", () => {",
+                  "  pm.response.to.have.header(\"X-Rate-Limit\");",
+                  "  pm.response.to.have.header(\"X-Expires-After\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/user/login?username={{username}}&password=Test123!"
+          }
+        },
+        {
+          "name": "[NEG][SEC] Логин с неверным паролем → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 400 (по спецификации)\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Сессия не выдаётся\", () => pm.expect(pm.response.text()).to.not.include(\"logged in user session\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/user/login?username={{username}}&password=wrong",
+            "description": "Спецификация: 400 Invalid username/password supplied."
+          }
+        },
+        {
+          "name": "Логаут",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/user/logout"
+          }
+        },
+        {
+          "name": "Удалить пользователя",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/user/{{username}}"
+          }
+        },
+        {
+          "name": "Получить удалённого пользователя → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/user/{{username}}"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,273 @@
+newman
+
+Swagger Petstore — API tests
+
+❏ Pet
+↳ Создать питомца
+  POST https://petstore.swagger.io/v2/pet [200 OK, 487B, 805ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  ✓  Статус 200
+  ✓  Ответ соответствует схеме Pet
+  ✓  Вернулись отправленные данные
+
+↳ Получить питомца по id
+  GET https://petstore.swagger.io/v2/pet/990236010 [200 OK, 487B, 198ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  ✓  Статус 200
+  ✓  Тот же питомец
+
+↳ Обновить питомца (PUT)
+  PUT https://petstore.swagger.io/v2/pet [200 OK, 436B, 198ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  ✓  Статус 200
+  ✓  Поля обновились
+
+↳ Обновить питомца формой (POST /pet/{id})
+  POST https://petstore.swagger.io/v2/pet/990236010 [200 OK, 377B, 198ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  ✓  Статус 200
+  ✓  В message вернулся id питомца
+
+↳ Найти по статусу sold
+  GET https://petstore.swagger.io/v2/pet/findByStatus?status=sold [200 OK, 18.6kB, 393ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  ✓  Статус 200
+  ✓  Ответ — массив
+  ✓  У всех питомцев статус sold
+
+↳ Удалить питомца
+  DELETE https://petstore.swagger.io/v2/pet/990236010 [200 OK, 377B, 197ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  ✓  Статус 200
+
+↳ Получить удалённого питомца → 404
+  GET https://petstore.swagger.io/v2/pet/990236010 [404 Not Found, 384B, 199ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  ✓  Статус 404
+  ✓  Сообщение Pet not found
+
+↳ Повторное удаление → 404
+  DELETE https://petstore.swagger.io/v2/pet/990236010 [404 Not Found, 292B, 202ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Статус 404
+
+❏ Pet — негативные
+↳ [NEG] Нечисловой id → 400
+  GET https://petstore.swagger.io/v2/pet/abc [404 Not Found, 433B, 202ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  1. Статус 400 (по спецификации)
+  2. В ответе нет внутренних деталей сервера (Java exception)
+
+↳ [NEG] Битый JSON → 4xx
+  POST https://petstore.swagger.io/v2/pet [400 Bad Request, 386B, 197ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  ✓  Клиентская ошибка 4xx
+
+↳ [NEG] Без обязательных name и photoUrls → 4xx
+  POST https://petstore.swagger.io/v2/pet [200 OK, 398B, 200ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  3. Клиентская ошибка 4xx
+
+↳ [NEG] status вне enum → 4xx
+  POST https://petstore.swagger.io/v2/pet [200 OK, 411B, 203ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  4. Клиентская ошибка 4xx
+
+↳ [NEG] id строкой → 4xx, не 5xx
+  POST https://petstore.swagger.io/v2/pet [500 Server Error, 400B, 200ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  5. Не серверная ошибка (не 5xx)
+  6. Клиентская ошибка 4xx
+
+↳ [NEG] findByStatus с неверным статусом → 400
+  GET https://petstore.swagger.io/v2/pet/findByStatus?status=qwerty [200 OK, 328B, 198ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  7. Статус 400 (по спецификации)
+
+❏ Store
+↳ Инвентарь склада
+  GET https://petstore.swagger.io/v2/store/inventory [200 OK, 458B, 199ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  ✓  Статус 200
+  ✓  Объект статус → число
+
+↳ Создать заказ
+  POST https://petstore.swagger.io/v2/store/order [200 OK, 434B, 200ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  ✓  Статус 200
+  ✓  Заказ создан с переданными полями
+
+↳ Получить заказ
+  GET https://petstore.swagger.io/v2/store/order/9 [200 OK, 434B, 197ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  ✓  Статус 200
+  ✓  Тот же заказ
+
+↳ Удалить заказ
+  DELETE https://petstore.swagger.io/v2/store/order/9 [200 OK, 369B, 199ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  ✓  Статус 200
+
+↳ Получить удалённый заказ → 404
+  GET https://petstore.swagger.io/v2/store/order/9 [404 Not Found, 386B, 197ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  ✓  Статус 404
+
+↳ [NEG] Отрицательное quantity → 4xx
+  POST https://petstore.swagger.io/v2/store/order [200 OK, 411B, 199ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  8. Клиентская ошибка 4xx
+
+❏ User
+↳ Создать пользователя
+  POST https://petstore.swagger.io/v2/user [200 OK, 387B, 198ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  ✓  Статус 200
+
+↳ Получить пользователя
+  GET https://petstore.swagger.io/v2/user/qa_user_1795780799142 [200 OK, 507B, 200ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  ✓  Статус 200
+  ✓  Тот же username
+  9. [SEC] Пароль не возвращается в ответе
+
+↳ Обновить пользователя
+  PUT https://petstore.swagger.io/v2/user/qa_user_1795780799142 [200 OK, 387B, 198ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  ✓  Статус 200
+
+↳ Логин с верным паролем
+  GET https://petstore.swagger.io/v2/user/login?username=qa_user_1795780799142&password=Test123! [200 OK, 471B, 196ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  ✓  Статус 200
+  ✓  Есть заголовки X-Rate-Limit и X-Expires-After
+
+↳ [NEG][SEC] Логин с неверным паролем → 400
+  GET https://petstore.swagger.io/v2/user/login?username=qa_user_1795780799142&password=wrong [200 OK, 471B, 198ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+ 10. Статус 400 (по спецификации)
+ 11. Сессия не выдаётся
+
+↳ Логаут
+  GET https://petstore.swagger.io/v2/user/logout [200 OK, 370B, 197ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  ✓  Статус 200
+
+↳ Удалить пользователя
+  DELETE https://petstore.swagger.io/v2/user/qa_user_1795780799142 [200 OK, 389B, 197ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+  ✓  Статус 200
+
+↳ Получить удалённого пользователя → 404
+  GET https://petstore.swagger.io/v2/user/qa_user_1795780799142 [200 OK, 515B, 196ms]
+  ✓  Время ответа < 5000 мс
+  ✓  Content-Type: application/json
+ 12. Статус 404
+
+┌─────────────────────────┬─────────────────────┬────────────────────┐
+│                         │            executed │             failed │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│              iterations │                   1 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│                requests │                  28 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│            test-scripts │                  56 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│      prerequest-scripts │                   3 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│              assertions │                 100 │                 12 │
+├─────────────────────────┴─────────────────────┴────────────────────┤
+│ total run duration: 6.9s                                           │
+├────────────────────────────────────────────────────────────────────┤
+│ total data received: 20.51kB (approx)                              │
+├────────────────────────────────────────────────────────────────────┤
+│ average response time: 227ms [min: 196ms, max: 805ms, s.d.: 116ms] │
+└────────────────────────────────────────────────────────────────────┘
+
+   #  failure         detail                                                                                    
+                                                                                                                
+ 01.  AssertionError  Статус 400 (по спецификации)                                                              
+                      expected response to have status code 400 but got 404                                     
+                      at assertion:0 in test-script                                                             
+                      inside "Pet — негативные / [NEG] Нечисловой id → 400"                                     
+                                                                                                                
+ 02.  AssertionError  В ответе нет внутренних деталей сервера (Java exception)                                  
+                      expected '{"code":404,"type":"unknown","message…' to not include 'Exception'              
+                      at assertion:1 in test-script                                                             
+                      inside "Pet — негативные / [NEG] Нечисловой id → 400"                                     
+                                                                                                                
+ 03.  AssertionError  Клиентская ошибка 4xx                                                                     
+                      expected 200 to be within 400..499                                                        
+                      at assertion:0 in test-script                                                             
+                      inside "Pet — негативные / [NEG] Без обязательных name и photoUrls → 4xx"                 
+                                                                                                                
+ 04.  AssertionError  Клиентская ошибка 4xx                                                                     
+                      expected 200 to be within 400..499                                                        
+                      at assertion:0 in test-script                                                             
+                      inside "Pet — негативные / [NEG] status вне enum → 4xx"                                   
+                                                                                                                
+ 05.  AssertionError  Не серверная ошибка (не 5xx)                                                              
+                      expected 500 to be below 500                                                              
+                      at assertion:0 in test-script                                                             
+                      inside "Pet — негативные / [NEG] id строкой → 4xx, не 5xx"                                
+                                                                                                                
+ 06.  AssertionError  Клиентская ошибка 4xx                                                                     
+                      expected 500 to be within 400..499                                                        
+                      at assertion:1 in test-script                                                             
+                      inside "Pet — негативные / [NEG] id строкой → 4xx, не 5xx"                                
+                                                                                                                
+ 07.  AssertionError  Статус 400 (по спецификации)                                                              
+                      expected response to have status code 400 but got 200                                     
+                      at assertion:0 in test-script                                                             
+                      inside "Pet — негативные / [NEG] findByStatus с неверным статусом → 400"                  
+                                                                                                                
+ 08.  AssertionError  Клиентская ошибка 4xx                                                                     
+                      expected 200 to be within 400..499                                                        
+                      at assertion:0 in test-script                                                             
+                      inside "Store / [NEG] Отрицательное quantity → 4xx"                                       
+                                                                                                                
+ 09.  AssertionError  [SEC] Пароль не возвращается в ответе                                                     
+                      expected { id: 9223372036854757000, …(7) } to not have property 'password'                
+                      at assertion:2 in test-script                                                             
+                      inside "User / Получить пользователя"                                                     
+                                                                                                                
+ 10.  AssertionError  Статус 400 (по спецификации)                                                              
+                      expected response to have status code 400 but got 200                                     
+                      at assertion:0 in test-script                                                             
+                      inside "User / [NEG][SEC] Логин с неверным паролем → 400"                                 
+                                                                                                                
+ 11.  AssertionError  Сессия не выдаётся                                                                        
+                      expected '{"code":200,"type":"unknown","message…' to not include 'logged in user session' 
+                      at assertion:1 in test-script                                                             
+                      inside "User / [NEG][SEC] Логин с неверным паролем → 400"                                 
+                                                                                                                
+ 12.  AssertionError  Статус 404                                                                                
+                      expected response to have status code 404 but got 200                                     
+                      at assertion:0 in test-script                                                             
+                      inside "User / Получить удалённого пользователя → 404"                                    
